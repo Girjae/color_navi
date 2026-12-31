@@ -94,19 +94,7 @@
 
 ---
 
-## 6. 빌드 및 테스트
-
-```powershell
-# 솔루션 빌드 (.NET 9 / WPF / x64)
-dotnet build source\color_navi.slnx -c Release -p:Platform=x64
-
-# 전체 단위 테스트 실행 (xUnit)
-dotnet test source\color_navi.slnx -c Release -p:Platform=x64 --no-build
-```
-
----
-
-## 7. 라이선스
+## 6. 라이선스
 
 본 프로젝트는 **독점 무료 프리웨어(Proprietary — Freeware)**로 제공됩니다.
 
@@ -217,19 +205,7 @@ Whenever a team builds a new desktop, embedded, or web application—or adopts a
 
 ---
 
-## 6. Build & Test
-
-```powershell
-# Build solution (.NET 9 / WPF / x64)
-dotnet build source\color_navi.slnx -c Release -p:Platform=x64
-
-# Run all unit tests (xUnit)
-dotnet test source\color_navi.slnx -c Release -p:Platform=x64 --no-build
-```
-
----
-
-## 7. License
+## 6. License
 
 This software is provided as **Proprietary Freeware**.
 
