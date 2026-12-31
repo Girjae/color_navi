@@ -95,7 +95,19 @@
 
 ---
 
-## 6. 라이선스
+## 6. 릴리스 노트
+
+### v1.0.0.3
+- **로컬 `stdio` MCP 서버 추가 (`color_navi_mcp.exe`):** 외부 네트워크 포트를 열지 않고 JSON-RPC 2.0(`stdin`/`stdout`)으로 AI 코딩 에이전트(Antigravity, Claude Code, Cursor, VS Code 등)와 연동할 수 있는 MCP 서버를 추가했습니다.
+  - **8개 도구:** `recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`(원자적 파일 저장 지원), `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`
+  - **2개 리소스:** `color-navi://psychology-wheel`, `color-navi://templates`
+- **실행 중인 Studio 실시간 IPC 동기화:** 현재 사용자 세션 전용 로컬 Windows Named Pipe(`color_navi_studio_ipc_v1`) 브리지를 추가해, AI가 추천·가져오기한 팔레트와 상태를 실행 중인 `color_navi_studio.exe`에 즉시 반영(Undo 지원)할 수 있습니다.
+- **공유용 Python MCP 클라이언트 및 E2E 테스트 추가 ([mcp_client/](mcp_client/README.md)):** 외부 패키지 의존성 없는 Python 3 클라이언트, MCP 설정 예시, 5종 포맷 Export/Import 왕복·보안·실시간 Studio 동기화 E2E 테스트 스위트를 공개했습니다.
+- **릴리스 패키지 및 난독화 안정성 개선:** 릴리스 ZIP에 `color_navi_studio.exe`와 `color_navi_mcp.exe`를 함께 패키징하며, 난독화 환경에서 JSON/TypeScript Export 직렬화 호환성을 개선했습니다.
+
+---
+
+## 7. 라이선스
 
 본 프로젝트는 **독점 무료 프리웨어(Proprietary — Freeware)**로 제공됩니다.
 
@@ -207,7 +219,19 @@ Whenever a team builds a new desktop, embedded, or web application—or adopts a
 
 ---
 
-## 6. License
+## 6. Release Notes
+
+### v1.0.0.3
+- **Added local `stdio` MCP server (`color_navi_mcp.exe`):** Exposes Color Navi capabilities over `stdin`/`stdout` JSON-RPC 2.0 with zero open network ports for AI coding agents (Antigravity, Claude Code, Cursor, VS Code, etc.).
+  - **8 Tools:** `recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens` (with atomic file output), `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`
+  - **2 Resources:** `color-navi://psychology-wheel`, `color-navi://templates`
+- **Live Studio IPC Synchronization:** Added a current-user-only local Windows Named Pipe bridge (`color_navi_studio_ipc_v1`) so palettes and state changes from MCP tools apply live to an open `color_navi_studio.exe` window with Undo support.
+- **Public Python MCP Client & E2E Test Suite ([mcp_client/](mcp_client/README.md)):** Added a zero-dependency Python 3 stdio client, example MCP host config, and E2E tests covering all 5 export/import formats, security checks, and live Studio sync.
+- **Release Packaging & Obfuscation Hardening:** Bundled both `color_navi_studio.exe` and `color_navi_mcp.exe` into the release ZIP and eliminated anonymous-type JSON serialization issues under obfuscation.
+
+---
+
+## 7. License
 
 This software is provided as **Proprietary Freeware**.
 
