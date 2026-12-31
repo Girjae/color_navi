@@ -163,7 +163,7 @@ class ColorNaviMcpClient:
             {
                 "protocolVersion": protocol_version,
                 "capabilities": {},
-                "clientInfo": {"name": "color-navi-python-client", "version": "1.0.0"},
+                "clientInfo": {"name": "color-navi-python-client", "version": "1.1.0"},
             },
         )
         self.send_notification("notifications/initialized")

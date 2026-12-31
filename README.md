@@ -97,7 +97,7 @@
 
 ## 6. 릴리스 노트
 
-### v1.0.0.3
+### v1.1.0
 - **로컬 `stdio` MCP 서버 추가 (`color_navi_mcp.exe`):** 외부 네트워크 포트를 열지 않고 JSON-RPC 2.0(`stdin`/`stdout`)으로 AI 코딩 에이전트(Antigravity, Claude Code, Cursor, VS Code 등)와 연동할 수 있는 MCP 서버를 추가했습니다.
   - **8개 도구:** `recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`(원자적 파일 저장 지원), `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`
   - **2개 리소스:** `color-navi://psychology-wheel`, `color-navi://templates`
@@ -221,7 +221,7 @@ Whenever a team builds a new desktop, embedded, or web application—or adopts a
 
 ## 6. Release Notes
 
-### v1.0.0.3
+### v1.1.0
 - **Added local `stdio` MCP server (`color_navi_mcp.exe`):** Exposes Color Navi capabilities over `stdin`/`stdout` JSON-RPC 2.0 with zero open network ports for AI coding agents (Antigravity, Claude Code, Cursor, VS Code, etc.).
   - **8 Tools:** `recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens` (with atomic file output), `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`
   - **2 Resources:** `color-navi://psychology-wheel`, `color-navi://templates`
