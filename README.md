@@ -53,8 +53,9 @@
 - **3계층 명암 보정 & 3단계 스텝 UX:** `_overlapped` 파생 토큰 없이 단일 색상을 유지하면서 `Layer 0 (Container)` · `Layer 1·2 (Interactive & Track)` · `Layer 3 (Overlay / ComboBox Dropbox)`의 명암 이동(`어둡게 / 유지 / 밝게`, `ΔL ∈ [0, 0.08]`)을 설정하고, `[1. 계층 명암 설정]` → `[2. 컨트롤별 상태 색상]` → `[3. 전체 컨트롤 프리뷰]`로 검증합니다.
 - **선언적 컨트롤 확장 & 상태 추가:** `built_in_templates.json`(11종 기본 컨트롤)과 `custom/*.json`으로 엔진 수정 없이 신규 컨트롤을 추가할 수 있습니다. Step 2의 입력 가능한 콤보박스에서 미지정 기본 상태를 선택하거나 사용자 정의 상태(보안 화이트리스트 검증)를 추가할 수 있습니다.
 
-### Export / Import · 보안 · 재사용성
+### Export / Import · MCP 서버 · 보안 · 재사용성
 - **5종 포맷 Export & Import 왕복:** `CSS Variables (.css)`, `TypeScript (.ts)`, `JSON Tokens (.json)`, `WPF XAML (.xaml)`, `C++ Header (.h)` 5종을 원자적 저장(`File.Move`)으로 내보내고 `Import...`로 다시 복원합니다.
+- **로컬 `stdio` MCP 서버 & Studio 실시간 동기화 (`color_navi_mcp.exe`):** 외부 포트 개방 없이 JSON-RPC 2.0(`stdin`/`stdout`)과 로컬 Windows Named Pipe(`color_navi_studio_ipc_v1`)로 AI 에이전트(Antigravity, Claude Code, Cursor 등)가 색상 추천·로고 추출·컨트롤 해석·Export/Import·WCAG 대비 검사를 호출하고, 실행 중인 `color_navi_studio.exe` 화면에 즉시 반영할 수 있습니다. 설정 예시와 Python E2E 테스트는 [mcp_client/](mcp_client/README.md)를 참고하세요.
 - **심층 방어(Defense-in-Depth):** 코드 실행 없는 순수 데이터 파싱(`XamlReader` 미사용), XML DTD/XXE 차단(`DtdProcessing.Prohibit`, `XmlResolver = null`), 파일 크기 상한(코드 2 MB / 로고 10 MB), JSON 깊이 제한(`MaxDepth = 16`), 정규식 타임아웃(`500ms`), 상태명 화이트리스트(`^[a-z][a-z0-9_]{1,23}$`, `__` 및 예약어 차단)를 적용했습니다.
 - **독립 재사용 라이브러리 & 다국어:** `color_navi` 프로젝트는 외부 NuGet 의존성 0개의 순수 .NET 9 / WPF 커스텀 컨트롤 라이브러리로 타 WPF 솔루션에서 그대로 참조 가능하며, 스튜디오는 실시간 한글/영어 전환을 지원합니다.
 
@@ -164,8 +165,9 @@ Whenever a team builds a new desktop, embedded, or web application—or adopts a
 - **3-Layer contrast shift & 3-step UX:** Maintains a single color per control (no `_overlapped` token sprawl) using Light/Dark per-layer lightness shifts (`Darker / Keep / Lighter`, `ΔL ∈ [0, 0.08]`) across `Layer 0 (Container)`, `Layer 1·2 (Interactive & Track)`, and `Layer 3 (Overlay / ComboBox Dropbox)`, guided through `[1. Layer Contrast]` → `[2. Control States]` → `[3. All Controls]`.
 - **Declarative control extensibility & custom states:** Register additional controls without touching engine code via `built_in_templates.json` (11 built-in controls) or `custom/*.json`. In Step 2, use the editable ComboBox to pick unassigned standard states or add custom states (protected by identifier whitelist validation).
 
-### Export / Import, Security & Reusability
+### Export / Import, MCP Server, Security & Reusability
 - **5-format Export & Import roundtrip:** Export `CSS Variables (.css)`, `TypeScript (.ts)`, `JSON Tokens (.json)`, `WPF XAML (.xaml)`, and `C++ Header (.h)` with atomic file replacement (`File.Move`), and restore full studio state via `Import...`.
+- **Local `stdio` MCP Server & Live Studio Sync (`color_navi_mcp.exe`):** Without opening any network ports, AI coding agents (Antigravity, Claude Code, Cursor, etc.) can call OKLCH palette recommendation, logo extraction, control resolution, token Export/Import, and WCAG contrast tools over `stdio` JSON-RPC 2.0—and push palettes live into an open `color_navi_studio.exe` window via a current-user-only Windows Named Pipe (`color_navi_studio_ipc_v1`). See [mcp_client/](mcp_client/README.md) for configuration examples and the zero-dependency Python E2E test suite.
 - **Defense-in-Depth security:** Pure data parsing with zero code execution (no `XamlReader`), XML DTD/XXE prohibition (`DtdProcessing.Prohibit`, `XmlResolver = null`), file size caps (2 MB for code / 10 MB for logos), JSON depth cap (`MaxDepth = 16`), regex match timeouts (`500ms`), and strict state identifier whitelisting (`^[a-z][a-z0-9_]{1,23}$`, blocking `__` and reserved keywords).
 - **Standalone WPF library & bilingual UI:** The `color_navi` library has zero external NuGet dependencies (.NET 9 / WPF) and can be referenced directly by external WPF applications, while the studio supports live Korean/English switching.
 

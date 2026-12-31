@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "color-navi": {
+      "command": "C:/path/to/color_navi/color_navi_mcp.exe",
+      "args": []
+    }
+  }
+}
+
