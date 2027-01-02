@@ -50,6 +50,7 @@ class TestColorNaviMcpE2E(unittest.TestCase):
                     "check_contrast",
                     "studio_get_state",
                     "studio_apply_state",
+                    "demo_image",
                 },
             )
 
@@ -233,6 +234,39 @@ class TestColorNaviMcpE2E(unittest.TestCase):
                                 "source_note": "Restored after Python E2E test",
                             },
                         )
+
+    def test_08_demo_image_isolated_capture_and_backup(self) -> None:
+        """Verify isolated off-screen Studio capture, FFmpeg GIF/MP4 encoding, and backup rotation."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir)
+            # Pre-seed an existing hero.png to verify backup creation
+            (out_dir / "hero.png").write_bytes(b"OLD_HERO_BYTES")
+
+            with ColorNaviMcpClient(self.exe_path) as client:
+                client.initialize()
+                res = client.call_tool_json(
+                    "demo_image",
+                    {
+                        "output_dir": str(out_dir),
+                        "width": 1280,
+                        "height": 900,
+                        "include_gif": True,
+                        "include_mp4": True,
+                    },
+                )
+                hero_file = Path(res["hero_path"])
+                gif_file = Path(res["gif_path"])
+                mp4_file = Path(res["mp4_path"])
+
+                self.assertTrue(hero_file.is_file())
+                self.assertTrue(gif_file.is_file())
+                self.assertTrue(mp4_file.is_file())
+                self.assertGreater(hero_file.stat().st_size, 10_000)
+                self.assertGreater(gif_file.stat().st_size, 10_000)
+                self.assertGreater(mp4_file.stat().st_size, 10_000)
+                self.assertGreaterEqual(len(res["backups"]), 1)
+                self.assertTrue(Path(res["backups"][0]).is_file())
+                self.assertEqual(Path(res["backups"][0]).read_bytes(), b"OLD_HERO_BYTES")
 
 
 if __name__ == "__main__":

@@ -8,8 +8,9 @@
 
 ## 스크린 샷
 
-<!-- ![Color Navi 대표 화면](./hero.png) -->
-<!-- ![Color Navi 데모](./demo.gif) -->
+![Color Navi 대표 화면](./hero.png)
+
+![Color Navi 데모](./demo.gif)
 
 ---
 
@@ -60,7 +61,7 @@
 
 ### 로컬 `stdio` MCP 서버 & Studio 실시간 동기화: AI 코딩 에이전트 연동과 실행 중인 스튜디오 즉시 반영
 #### 상세 설명
-- 외부 네트워크 포트를 열지 않고 `color_navi_mcp.exe`(`stdin`/`stdout` JSON-RPC 2.0)로 Antigravity, Claude Code, Cursor, VS Code 등의 AI 에이전트가 8개 도구(`recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`, `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`)와 2개 리소스(`color-navi://psychology-wheel`, `color-navi://templates`)를 직접 호출할 수 있습니다.
+- 외부 네트워크 포트를 열지 않고 `color_navi_mcp.exe`(`stdin`/`stdout` JSON-RPC 2.0)로 Antigravity, Claude Code, Cursor, VS Code 등의 AI 에이전트가 9개 도구(`recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`, `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`, `demo_image`)와 2개 리소스(`color-navi://psychology-wheel`, `color-navi://templates`)를 직접 호출할 수 있습니다.
 - 현재 사용자 전용 로컬 Windows Named Pipe(`color_navi_studio_ipc_v1`) 브리지를 통해 AI가 생성·수정한 팔레트를 실행 중인 `color_navi_studio.exe` 화면에 즉시 반영(Undo 지원)할 수 있으며, 설정 예시와 Python E2E 테스트는 [mcp_client/](mcp_client/README.md)에 공개되어 있습니다.
 
 ---
@@ -100,11 +101,10 @@
 
 ## 핵심기술
 
-- **순수 OKLab / OKLCH 수학 엔진 (`color_navi/oklch_math.cs`):** 외부 색상 라이브러리 없이 Björn Ottosson의 OKLab/OKLCH 변환 공식, 지각 밝기(`L`)와 색상각(`H`)을 보존한 채 채도(`C`)만 24단계 이진 탐색으로 경계 안에 안착시키는 **sRGB Gamut Clamping**, 그리고 목표 대비율(`5.5:1`, `4.5:1`, `3.0:1`, `2.5:1`)을 충족할 때까지 `L`을 자동 보정하는 **WCAG 2.1 대비 엔진**을 순수 C#으로 구현했습니다.
-- **로고 BI 색상 추출 파이프라인 (`logo_color_extractor.cs`):** PNG(`128×128` 다운샘플링 → 알파 `< 0.85` 제거 → 외곽 OKLab 거리 `≤ 0.045` BFS 배경 마스킹)와 SVG(DTD 금지 XML/CSS 파서 + 도형 가중치 수집)에서 OKLab K-Means++ 군집화(최대 6군집)와 점수화($\sqrt{\text{areaRatio}} \times f_{\text{Chroma}} \times f_{\text{Lightness}}$)로 `Primary`/`Accent`를 선별하며, 단색 로고는 `+150°` 톤인톤 회전으로 `Accent`를 자동 합성합니다.
-- **시맨틱 충돌 회피 & 3계층 엔진 (`color_recommender.cs`, `control_catalog.cs`):** `Primary`의 `(H, C)`를 유지해 `Light BG (L=0.985)`와 `Dark BG (L=0.18)`를 파생하고, `Warning(78°)`·`Error(26°)`가 `Primary`와 `22°` 이내로 겹치면 자동 이격·경고합니다. 각 토큰은 `AUTO / OFFSET / LOCKED` 3상태로 계산되며 컨트롤 슬롯은 `Layer 0 / 1·2 / 3` 명암 이동(`ΔL`)을 반영합니다.
+- **순수 OKLab / OKLCH 수학 엔진:** 외부 색상 라이브러리 없이 Björn Ottosson의 OKLab/OKLCH 변환 공식, 지각 밝기(`L`)와 색상각(`H`)을 보존한 채 채도(`C`)만 24단계 이진 탐색으로 경계 안에 안착시키는 **sRGB Gamut Clamping**, 그리고 목표 대비율(`5.5:1`, `4.5:1`, `3.0:1`, `2.5:1`)을 충족할 때까지 `L`을 자동 보정하는 **WCAG 2.1 대비 엔진**을 순수 C#으로 구현했습니다.
+- **로고 BI 색상 추출 파이프라인:** PNG와 SVG에서 OKLab K-Means++ 군집화와 점수화로 `Primary`/`Accent`를 선별하며, 단색 로고는 `+150°` 톤인톤 회전으로 `Accent`를 자동 합성합니다.
+- **시맨틱 충돌 회피 & 3계층 엔진:** `Primary`의 `(H, C)`를 유지해 `Light BG (L=0.985)`와 `Dark BG (L=0.18)`를 파생하고, `Warning(78°)`·`Error(26°)`가 `Primary`와 `22°` 이내로 겹치면 자동 이격·경고합니다. 각 토큰은 `AUTO / OFFSET / LOCKED` 3상태로 계산되며 컨트롤 슬롯은 `Layer 0 / 1·2 / 3` 명암 이동(`ΔL`)을 반영합니다.
 - **깜박임 없는 실시간 WPF 렌더링 최적화:** `WriteableBitmap`·픽셀 버퍼·36분할 궤도 링 `PathGeometry`·캔버스 도형을 영구 재사용하고 `144×40` 2D 맵 LUT를 1회 사전 계산하며, 프리뷰 브러시 제자리(In-place) 교체 + `DispatcherPriority.Render` 프레임 병합 + 120ms Export 디바운싱을 적용했습니다.
-- **심층 방어(Defense-in-Depth) 보안 & 무포트 로컬 IPC:** 코드 실행 없는 순수 데이터 파싱(`XamlReader` 미사용), XML DTD/XXE 차단(`DtdProcessing.Prohibit`, `XmlResolver = null`), 파일 크기 상한(코드 2 MB / 로고 10 MB), JSON 깊이 제한(`MaxDepth = 16`), 정규식 타임아웃(`500ms`), 상태명 화이트리스트(`^[a-z][a-z0-9_]{1,23}$`, `__` 및 예약어 차단), 현재 사용자 전용 Named Pipe(`PipeOptions.CurrentUserOnly`)를 적용했습니다.
 
 ---
 
@@ -114,6 +114,16 @@
 > - 기본 정책: `Major` · `Minor` 버전 변경 시(`vX.Y.0`) 자동 홍보 캠페인 생성 / `Patch` · `Build` 변경 시(`vX.Y.Z`, `vX.Y.Z.B`) 자동 건너뜀  
 > - `sns_skip`: 버전 이름과 같은 줄에 표기하면 Major/Minor 변경이어도 홍보를 건너뜁니다. (예: `### v1.2.0 sns_skip`)  
 > - `sns_force`: 버전 이름과 같은 줄에 표기하면 Patch/Build 변경이어도 홍보 캠페인을 생성합니다. (예: `### v1.2.1 sns_force`)
+
+### v1.1.2
+#### Highlights
+- MCP `demo_image` 도구 추가: 격리 오프스크린 `color_navi_studio.exe` + WPF `RenderTargetBitmap` + `Gyan.FFmpeg`로 `hero.png`, `demo.gif`, `demo.mp4`를 자동 생성하고 기존 파일을 `backup/`으로 안전하게 백업합니다.
+- `README.md`에 `Color Navi` 컨트롤이 포함된 대표 스크린샷(`hero.png`)과 실시간 색상 변경 데모(`demo.gif`)를 추가했습니다.
+
+#### Details
+- `color_navi_studio`에 `--capture-mode`, `--pipe`, `--lang` CLI 옵션과 `capture_window` / `shutdown` IPC 액션, `Color Navi` 조종석 오프스크린 합성 렌더링 및 불투명 배경 채움 적용
+- `color_navi` 하단 LCH 정보 텍스트에 `TextTrimming="CharacterEllipsis"` 적용으로 상태 문구 겹침 방지
+- `-fps_mode vfr` + 2-pass `palettegen`/`paletteuse` 인코딩으로 `demo.gif` 경량화(`~1.0 MB`) 및 Python E2E 테스트 확장(`8 / 8`)
 
 ### v1.1.1
 #### Highlights
@@ -168,6 +178,7 @@
 ## 공식채널
 
 - **공식 홈페이지 & 기업/라이선스 문의**: https://girjaesoft.com/
+- **공식 제품 페이지**: https://girjaesoft.com/product/color-navi/
 - **기술 위키**: https://wiki.girjaesoft.com/
 - **버그 제보 · 기능 제안**: https://github.com/Girjae/color_navi/issues
 - **YouTube**: https://www.youtube.com/@girjaesoft
@@ -187,8 +198,9 @@
 
 ## Screenshots
 
-<!-- ![Color Navi Hero](./hero.png) -->
-<!-- ![Color Navi Demo](./demo.gif) -->
+![Color Navi Hero](./hero.png)
+
+![Color Navi Demo](./demo.gif)
 
 ---
 
@@ -239,12 +251,12 @@ While keeping a clean geometric icon structure (**square cross-section + grid + 
 
 ### Local `stdio` MCP Server & Live Studio Sync: Connect AI coding agents directly to Color Navi Studio
 #### Details
-- Without opening any network ports, `color_navi_mcp.exe` exposes 8 MCP tools (`recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`, `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`) and 2 resources (`color-navi://psychology-wheel`, `color-navi://templates`) over `stdin`/`stdout` JSON-RPC 2.0 for Antigravity, Claude Code, Cursor, VS Code, and other MCP hosts.
+- Without opening any network ports, `color_navi_mcp.exe` exposes 9 MCP tools (`recommend_palette`, `recommend_from_logo`, `resolve_controls`, `export_tokens`, `import_tokens`, `check_contrast`, `studio_get_state`, `studio_apply_state`, `demo_image`) and 2 resources (`color-navi://psychology-wheel`, `color-navi://templates`) over `stdin`/`stdout` JSON-RPC 2.0 for Antigravity, Claude Code, Cursor, VS Code, and other MCP hosts.
 - Syncs palettes live into an open `color_navi_studio.exe` window (with Undo support) over a current-user-only local Windows Named Pipe (`color_navi_studio_ipc_v1`). See [mcp_client/](mcp_client/README.md) for host configuration examples and the zero-dependency Python E2E test suite.
 
 ---
 
-## How to Use
+## Usage
 
 1. Download `color_navi_studio_<version>.zip` from the [Latest Release](https://github.com/Girjae/color_navi/releases/latest) and extract it to a folder.
 2. Launch `color_navi_studio.exe` and click **`Recommend Colors...`** to pick an `.svg`/`.png` logo, or set `Primary` and `Accent` via the Psychology Color Wheel, 2D Color Plane, or direct HEX/RGB input.
@@ -280,19 +292,29 @@ See [mcp_client/README.md](mcp_client/README.md) for full tool documentation and
 ## Core Technologies
 
 - **Pure OKLab / OKLCH Math Engine (`color_navi/oklch_math.cs`):** Pure C# implementation of Björn Ottosson's OKLab/OKLCH conversion formulas, 24-step binary-search **sRGB Gamut Clamping** preserving `L` and `H`, and a **WCAG 2.1 contrast engine** that adjusts `L` to hit target ratios (`5.5:1`, `4.5:1`, `3.0:1`, `2.5:1`).
-- **Logo BI Color Extraction Pipeline (`logo_color_extractor.cs`):** Extracts candidates from PNG (`128×128` downsampling → alpha `< 0.85` filtering → border OKLab `≤ 0.045` BFS background masking) and SVG (DTD-prohibited XML/CSS parser with geometry weighting), then runs OKLab K-Means++ clustering (up to 6 clusters) and scoring ($\sqrt{\text{areaRatio}} \times f_{\text{Chroma}} \times f_{\text{Lightness}}$) to choose `Primary` and `Accent` (synthesizing a `+150°` tone-in-tone `Accent` for monochrome logos).
+- **Logo BI Color Extraction Pipeline (`logo_color_extractor.cs`):** Extracts candidates from PNG and SVG, then runs OKLab K-Means++ clustering and scoring to choose `Primary` and `Accent` (synthesizing a `+150°` tone-in-tone `Accent` for monochrome logos).
 - **Semantic Separation & 3-Layer Engine (`color_recommender.cs`, `control_catalog.cs`):** Derives `Light BG (L=0.985)` and `Dark BG (L=0.18)` from Primary's `(H, C)`, automatically separates `Warning (78°)` and `Error (26°)` when within `22°` of `Primary`, and resolves `AUTO / OFFSET / LOCKED` tokens plus `Layer 0 / 1·2 / 3` lightness shifts.
 - **Flicker-Free Real-Time WPF Rendering:** Reuses `WriteableBitmap`, pixel buffers, 36 orbit-ring `PathGeometry` segments, and canvas shapes across frames; precomputes the `144×40` 2D map LUT once; updates preview brushes in-place; coalesces live drags to `DispatcherPriority.Render`; and debounces large code exports (120ms).
 - **Defense-in-Depth Security & Portless Local IPC:** Pure data parsing (no `XamlReader`), XML DTD/XXE prohibition (`DtdProcessing.Prohibit`, `XmlResolver = null`), file size caps (2 MB code / 10 MB logo), JSON depth cap (`MaxDepth = 16`), `500ms` regex timeout, strict state identifier whitelisting (`^[a-z][a-z0-9_]{1,23}$`), and current-user-only local Named Pipe IPC (`PipeOptions.CurrentUserOnly`).
 
 ---
 
-## Changelog
+## Release Notes
 
 > **SNS Auto-Promotion Tags (`snsie`)**  
 > - Default policy: `Major` / `Minor` version bumps (`vX.Y.0`) automatically generate an SNS promotion campaign; `Patch` / `Build` bumps (`vX.Y.Z`, `vX.Y.Z.B`) are skipped automatically.  
 > - `sns_skip`: Place on the same line as the version heading to skip promotion even on a Major/Minor release (e.g., `### v1.2.0 sns_skip`).  
 > - `sns_force`: Place on the same line as the version heading to trigger promotion even on a Patch/Build release (e.g., `### v1.2.1 sns_force`).
+
+### v1.1.2
+#### Highlights
+- Added MCP `demo_image` tool: launches an isolated off-screen `color_navi_studio.exe` instance to render `hero.png`, `demo.gif`, and `demo.mp4` via WPF `RenderTargetBitmap` + `Gyan.FFmpeg` with automatic `backup/` rotation.
+- Added the `Color Navi` hero screenshot (`hero.png`) and live color-tuning demo (`demo.gif`) to `README.md`.
+
+#### Details
+- Added `--capture-mode`, `--pipe`, and `--lang` startup flags plus `capture_window` / `shutdown` IPC actions, off-screen `Color Navi` cockpit compositing, and opaque window background fill
+- Applied `TextTrimming="CharacterEllipsis"` on the `Color Navi` bottom LCH readout to prevent overlap with status messages
+- Optimized `demo.gif` encoding with `-fps_mode vfr` + 2-pass `palettegen`/`paletteuse` (`~1.0 MB`) and expanded Python E2E coverage (`8 / 8`)
 
 ### v1.1.1
 #### Highlights
@@ -347,6 +369,7 @@ This software is provided as **Proprietary Freeware**.
 ## Official Channels
 
 - **Official Website & Enterprise/Licensing Inquiries**: https://girjaesoft.com/
+- **Official Product Page**: https://girjaesoft.com/product/color-navi/
 - **Technical Wiki**: https://wiki.girjaesoft.com/
 - **Bug Reports & Feature Requests**: https://github.com/Girjae/color_navi/issues
 - **YouTube**: https://www.youtube.com/@girjaesoft

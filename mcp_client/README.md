@@ -32,7 +32,7 @@
 
 ---
 
-## 3. 제공 도구 (8 Tools) & 리소스 (2 Resources)
+## 3. 제공 도구 (9 Tools) & 리소스 (2 Resources)
 
 | 종류 | 이름 | 설명 |
 |---|---|---|
@@ -44,6 +44,7 @@
 | Tool | `check_contrast` | WCAG 2.1 명도 대비율 계산 및 목표 대비율(`min_ratio`)을 충족하는 OKLCH 명도 보정색 산출 |
 | Tool | `studio_get_state` | 실행 중인 `color_navi_studio.exe`의 현재 색상·테마·계층·추가 상태 조회 |
 | Tool | `studio_apply_state` | 실행 중인 `color_navi_studio.exe`에 색상·테마·스텝·추가 상태 실시간 반영 |
+| Tool | `demo_image` | 격리 오프스크린 Studio를 자동 실행해 `hero.png`, `demo.gif`, `demo.mp4` 생성 및 기존 파일 `backup/` 백업 후 종료 |
 | Resource | `color-navi://psychology-wheel` | 8개 색상 계열 × 3개 링(24개 한/영 심리 키워드 + OKLCH/HEX) |
 | Resource | `color-navi://templates` | 등록된 Common Control 선언적 템플릿 및 표준 상태 목록 |
 
